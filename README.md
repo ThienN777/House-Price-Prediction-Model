@@ -27,3 +27,5 @@ python main.py
 ## Notes
 Each row is a district, not a single house, and the data is from 1990, so this
 is a learning project, not a tool for current prices.
+
+dataset.py is a side script to view the dataset and examine information on it.

@@ -17,20 +17,11 @@ from sklearn.pipeline import make_pipeline
 from scipy.stats import randint
 from sklearn.model_selection import RandomizedSearchCV
 from sklearn.metrics import r2_score, mean_absolute_error, root_mean_squared_error
+from dataset import add_optimized_features
 
 #California housing CSV from Aurélien Géron’s Hands-On Machine Learning
 url = "https://raw.githubusercontent.com/ageron/handson-ml2/master/datasets/housing/housing.csv"
 housing = pd.read_csv(url) 
-
-# Prints dataset
-# print(housing)
-
-#print(housing.describe())
-
-#Check for missing values
-# housing.info()
-# total_cleanup = housing["total_bedrooms"].isnull().sum()
-# print(f"Total Null total_bedrooms: {total_cleanup}")
 
 # Features and target
 X = housing.drop("median_house_value", axis=1) # The feature is everything in the dataset besides median_house_value
@@ -112,3 +103,4 @@ new_district = pd.DataFrame([{
 }])
 
 print(search.predict(new_district))   # predicted median house value in dollars
+
