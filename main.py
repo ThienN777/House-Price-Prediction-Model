@@ -10,12 +10,11 @@ from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import cross_validate
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.model_selection import cross_validate, RandomizedSearchCV
+from sklearn.preprocessing import OneHotEncoder, FunctionTransformer
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import make_pipeline
 from scipy.stats import randint
-from sklearn.model_selection import RandomizedSearchCV
 from sklearn.metrics import r2_score, mean_absolute_error, root_mean_squared_error
 from dataset import add_optimized_features
 
@@ -30,20 +29,22 @@ y = housing["median_house_value"] # The target is only median_house_value
 X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
 
 
-# Before cross validating, turn ocean-proximity into numerical values
-# print(housing["ocean_proximity"].unique()) 
+# Add in the optimized dataframe
+optimized_df = add_optimized_features(X_train)
 
-num_cols = X_train.select_dtypes(include="number").columns
-string_cols = X_train.select_dtypes(exclude="number").columns
+# Before cross validating, turn ocean-proximity into numerical values, and fill in any NaN values
 
-preprocess = ColumnTransformer([
-    ("num", SimpleImputer(strategy="median"), num_cols),
-    ("string", OneHotEncoder(handle_unknown="ignore"), string_cols)
+num_cols = optimized_df.select_dtypes(include="number").columns
+string_cols = optimized_df.select_dtypes(exclude="number").columns
+
+clean = ColumnTransformer([
+    ("num", SimpleImputer(strategy="median"), num_cols), # Fills in any missing values with median of that column
+    ("string", OneHotEncoder(handle_unknown="ignore"), string_cols) # Turns String values into encoded integers
 ])
 
 # Linear Regression Model
 
-lr_pipe = make_pipeline(preprocess, LinearRegression())
+lr_pipe = make_pipeline(FunctionTransformer(add_optimized_features), clean, LinearRegression())
 lr_result = cross_validate(lr_pipe, X_train, y_train, scoring=["r2", "neg_root_mean_squared_error", "neg_mean_absolute_error"])
 
 lr_rmse = -lr_result["test_neg_root_mean_squared_error"]
@@ -56,7 +57,7 @@ print(f"MAE: ${lr_mae.mean().round(2)} error avg")
 
 # Random Forest Regression Model
 
-rf_pipe = make_pipeline(preprocess, RandomForestRegressor(random_state=0))
+rf_pipe = make_pipeline(FunctionTransformer(add_optimized_features), clean, RandomForestRegressor(random_state=0))
 rf_result = cross_validate(rf_pipe, X_train, y_train, scoring=["r2", "neg_root_mean_squared_error", "neg_mean_absolute_error"])
 
 rf_rmse = -rf_result["test_neg_root_mean_squared_error"]
