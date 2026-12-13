@@ -14,11 +14,17 @@ using scikit-learn.
 ## Results
 | Model | CV RMSE |
 |---|---|
-| Linear regression | (fill in) |
-| Random forest (default) | (fill in) |
-| Random forest (tuned) | $49,686 |
+| Linear regression | $68,017 |
+| Random forest (default) | $50,878 |
+| Random forest (tuned) | $50,628 |
 
-Final test set (evaluated once): R² 0.819, RMSE $48,934, MAE $31,910
+Final test set (evaluated once): R² 0.810, RMSE $50,076, MAE $32,361
+
+## Conclusion
+Random Forest Regression Model performs better than Linear Regression due to House Prices being more based on location.
+This is less linear so a decision tree performs better here.
+The fine tuned model does not perform too much better than the default one.
+It explains 81% of error, has a $50,076 error on average (accounting heavily for outliers), otherwise only a $32,361 error.
 
 ## Run it
 pip install -r requirements.txt
